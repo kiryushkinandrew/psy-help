@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Неудача — это не ты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:"Nunito",sans-serif;background:#fef8f2;overflow-x:hidden;min-height:100vh}
+
+:root{
+  --peach:#f7a07a;--peach-lt:#fde8db;--peach-mid:#fad4c0;
+  --sky:#89c9e8;--sky-lt:#ddf0fa;--sky-mid:#b8dff0;
+  --mint:#8dd5c0;--mint-lt:#d8f5ec;
+  --lavender:#b8a8e0;--lav-lt:#ece8f8;
+  --yellow:#f5c842;--yel-lt:#fdf5d0;
+  --rose:#f0a0b0;--rose-lt:#fde8ee;
+  --cream:#fef8f2;--card:#ffffff;
+  --text:#3a3030;--text-mid:#6a5a54;--text-lt:#9a8a84;
+  --shadow:rgba(180,120,80,.10);
+}
+
+#landing{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fdeee4 0%,#fef8f2 45%,#e8f4fc 100%);padding:2rem;position:relative;overflow:hidden}
+.land-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.land-inner{position:relative;z-index:2;max-width:900px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.land-kicker{font-size:.75rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--peach);margin-bottom:1rem}
+.land-title{font-family:"Playfair Display",serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:600;color:#3a2820;line-height:1.15;margin-bottom:.75rem}
+.land-title em{font-style:italic;color:var(--peach)}
+.land-sub{font-size:1rem;color:var(--text-mid);line-height:1.7;margin-bottom:2rem}
+.land-cards{display:flex;flex-direction:column;gap:.85rem}
+.lcard{background:var(--card);border-radius:20px;padding:1.4rem 1.6rem;cursor:pointer;transition:transform .25s,box-shadow .25s;display:flex;align-items:center;gap:1rem;box-shadow:0 4px 18px var(--shadow)}
+.lcard:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(180,120,80,.16)}
+.lcard-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.lcard-teen .lcard-icon{background:var(--peach-lt)}
+.lcard-adult .lcard-icon{background:var(--sky-lt)}
+.lcard-title{font-size:1.05rem;font-weight:700;color:#3a2820;margin-bottom:.25rem}
+.lcard-desc{font-size:.82rem;color:var(--text-lt);line-height:1.5}
+.lcard-arrow{margin-left:auto;font-size:1.2rem;color:var(--text-lt);flex-shrink:0;transition:transform .2s}
+.lcard:hover .lcard-arrow{transform:translateX(4px);color:var(--peach)}
+.lcard-adult:hover .lcard-arrow{color:var(--sky)}
+
+.content-section{display:none;min-height:100vh}
+.content-section.active{display:block}
+
+.top-nav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(255,250,246,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(247,160,122,.18)}
+.nav-logo{font-family:"Playfair Display",serif;font-size:1rem;font-weight:600;color:#3a2820}
+.nav-links{display:flex;gap:.1rem;list-style:none;overflow-x:auto;padding:.2rem 0;flex:1;margin:0 1rem}
+.nav-links a{font-size:.73rem;font-weight:600;padding:.28rem .65rem;border-radius:50px;text-decoration:none;white-space:nowrap;color:var(--text-mid);transition:background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{background:var(--peach-lt);color:var(--peach)}
+#nav-adult .nav-links a:hover,#nav-adult .nav-links a.active{background:var(--sky-lt);color:#3a80a8}
+.nav-back{font-size:.73rem;font-weight:700;cursor:pointer;padding:.3rem .9rem;border-radius:50px;border:1.5px solid var(--peach-mid);background:transparent;color:var(--peach);transition:all .2s;flex-shrink:0}
+.nav-back:hover{background:var(--peach-lt)}
+#nav-adult .nav-back{border-color:var(--sky-mid);color:#3a80a8}
+#nav-adult .nav-back:hover{background:var(--sky-lt)}
+
+.prog-bar{position:fixed;top:56px;left:0;height:3px;z-index:99;transition:width .1s linear}
+#teen-prog{background:linear-gradient(90deg,var(--peach),var(--rose))}
+#adult-prog{background:linear-gradient(90deg,var(--sky),var(--mint))}
+
+.back-top{position:fixed;bottom:1.75rem;right:1.75rem;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all .3s;z-index:50;box-shadow:0 4px 14px var(--shadow)}
+.back-top.vis{opacity:1;pointer-events:all}
+#teen .back-top{background:var(--peach);color:#fff}
+#adult .back-top{background:var(--sky);color:#fff}
+
+.page-layout{display:grid;grid-template-columns:200px 1fr;max-width:1040px;margin:0 auto;padding:72px 1.5rem 4rem;gap:2.5rem}
+.sidebar{position:sticky;top:68px;height:fit-content;max-height:calc(100vh - 80px);overflow-y:auto;padding-right:.5rem}
+.sidebar-label{font-size:.65rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-lt);margin-bottom:.6rem}
+.sidebar-nav{list-style:none}
+.sidebar-nav a{display:block;font-size:.8rem;font-weight:500;padding:.35rem .7rem;border-radius:10px;text-decoration:none;color:var(--text-mid);border-left:2px solid transparent;transition:all .18s;line-height:1.4}
+.sidebar-nav a:hover,.sidebar-nav a.active{color:var(--peach);background:var(--peach-lt);border-left-color:var(--peach)}
+#adult .sidebar-nav a:hover,#adult .sidebar-nav a.active{color:#3a80a8;background:var(--sky-lt);border-left-color:var(--sky)}
+.sidebar-nav .sub{padding-left:1.3rem;font-size:.75rem}
+.main-content{min-width:0}
+
+.page-hero{padding:1.2rem 0 2rem;border-bottom:2px dashed rgba(247,160,122,.25);margin-bottom:2.5rem}
+.hero-badge{display:inline-block;background:var(--peach-lt);color:var(--peach);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .8rem;border-radius:50px;margin-bottom:.9rem}
+.hero-title{font-family:"Playfair Display",serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:600;color:#3a2820;line-height:1.2;margin-bottom:.7rem}
+.hero-title em{font-style:italic;color:var(--peach)}
+.hero-sub{font-size:.95rem;color:var(--text-mid);line-height:1.7;max-width:560px}
+.hero-note{font-size:.8rem;color:var(--text-lt);font-style:italic;margin-top:.5rem}
+
+.section-block{margin-bottom:2.5rem;scroll-margin-top:68px}
+.pill-header{display:inline-flex;align-items:center;gap:.5rem;background:var(--peach-lt);color:#c06030;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.35rem .9rem;border-radius:50px;margin-bottom:.9rem}
+.pill-header .ph-icon{font-size:1rem}
+.pill-header.ph-mint{background:var(--mint-lt);color:#2a8060}
+.pill-header.ph-lav{background:var(--lav-lt);color:#6040a8}
+.pill-header.ph-rose{background:var(--rose-lt);color:#c04060}
+.pill-header.ph-yel{background:var(--yel-lt);color:#9a7808}
+.pill-header.ph-sky{background:var(--sky-lt);color:#2a6a90}
+
+.section-title{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:600;color:#3a2820;line-height:1.25;margin-bottom:1rem;scroll-margin-top:68px}
+.section-title-sm{font-family:"Playfair Display",serif;font-size:1.2rem;font-weight:600;color:#3a2820;margin:1.6rem 0 .7rem;line-height:1.3;scroll-margin-top:68px}
+
+p{font-size:.97rem;line-height:1.8;color:var(--text);margin-bottom:1rem;font-weight:400}
+strong{color:#3a2820;font-weight:700}
+
+.card{background:var(--card);border-radius:18px;padding:1.5rem 1.75rem;margin:.75rem 0;box-shadow:0 3px 14px var(--shadow)}
+.card-accent{border-left:4px solid var(--peach)}
+.card-accent.ca-mint{border-left-color:var(--mint)}
+.card-accent.ca-sky{border-left-color:var(--sky)}
+.card-accent.ca-lav{border-left-color:var(--lavender)}
+.card .c-num{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--peach);margin-bottom:.3rem}
+.card .c-title{font-family:"Playfair Display",serif;font-size:1.15rem;font-weight:600;color:#3a2820;margin-bottom:.8rem;line-height:1.3}
+
+.callout{border-radius:16px;padding:1.1rem 1.4rem;margin:1rem 0}
+.callout p{margin-bottom:0;font-size:.93rem}
+.callout-label{font-size:.68rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.co-peach{background:var(--peach-lt);border-left:3px solid var(--peach)}
+.co-peach .callout-label{color:var(--peach)}
+.co-mint{background:var(--mint-lt);border-left:3px solid var(--mint)}
+.co-mint .callout-label{color:#2a8060}
+.co-sky{background:var(--sky-lt);border-left:3px solid var(--sky)}
+.co-sky .callout-label{color:#2a6a90}
+.co-rose{background:var(--rose-lt);border-left:3px solid var(--rose)}
+.co-rose .callout-label{color:#c04060}
+.co-yel{background:var(--yel-lt);border-left:3px solid var(--yellow)}
+.co-yel .callout-label{color:#9a7808}
+.co-lav{background:var(--lav-lt);border-left:3px solid var(--lavender)}
+.co-lav .callout-label{color:#6040a8}
+
+.doc-list{list-style:none;padding:0;margin:.5rem 0 1rem}
+.doc-list li{padding:.5rem 0 .5rem 1.6rem;position:relative;font-size:.95rem;line-height:1.7;color:var(--text);border-bottom:1px solid rgba(0,0,0,.04)}
+.doc-list li:last-child{border-bottom:none}
+.doc-list li::before{content:"";position:absolute;left:0;top:.85rem;width:8px;height:8px;border-radius:50%;background:var(--peach)}
+#adult .doc-list li::before{background:var(--sky)}
+
+.symp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0}
+.symp-item{background:var(--card);border-radius:12px;padding:.85rem 1rem;box-shadow:0 2px 10px var(--shadow);font-size:.85rem;line-height:1.5;color:var(--text)}
+.symp-item strong{display:block;font-size:.78rem;color:var(--peach);margin-bottom:.2rem;font-weight:800}
+
+.brain-grid{display:grid;grid-template-columns:1fr;gap:.5rem;margin:.7rem 0}
+.brain-item{background:var(--card);border-radius:12px;padding:.8rem 1rem .8rem 3rem;position:relative;font-size:.92rem;line-height:1.6;box-shadow:0 2px 8px var(--shadow);color:var(--text)}
+.brain-item::before{position:absolute;left:.85rem;top:.8rem;font-size:1rem}
+.bi-1::before{content:"\1F50D"}.bi-2::before{content:"\1F517"}.bi-3::before{content:"\1F465"}.bi-4::before{content:"\1F504"}.bi-5::before{content:"\26A1"}
+.brain-item strong{display:block;font-size:.8rem;color:#c06030;margin-bottom:.15rem;font-weight:800}
+
+.theory-card{background:var(--card);border-radius:18px;padding:1.4rem 1.6rem;margin:.7rem 0;box-shadow:0 3px 14px var(--shadow);position:relative;overflow:hidden}
+.theory-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+.tc-peach::before{background:linear-gradient(90deg,var(--peach),var(--rose))}
+.tc-mint::before{background:linear-gradient(90deg,var(--mint),var(--sky))}
+.tc-lav::before{background:linear-gradient(90deg,var(--lavender),var(--sky))}
+.theory-card .t-num{font-size:.67rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--peach);margin-bottom:.25rem}
+.tc-mint .t-num{color:#2a8060}.tc-lav .t-num{color:#6040a8}
+.theory-card .t-title{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:600;color:#3a2820;margin-bottom:.8rem;scroll-margin-top:68px}
+
+.rewrite-wrap{border-radius:14px;overflow:hidden;margin:1rem 0;border:1.5px solid rgba(0,0,0,.07);display:grid;grid-template-columns:1fr 1fr}
+.rw-col{padding:1rem 1.2rem}
+.rw-left{background:var(--rose-lt)}.rw-right{background:var(--mint-lt)}
+.rw-hdr{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.7rem}
+.rw-left .rw-hdr{color:#c04060}.rw-right .rw-hdr{color:#2a8060}
+.rw-row{font-size:.87rem;line-height:1.55;padding:.45rem 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.rw-row:last-child{border-bottom:none}
+
+.step-list{list-style:none;padding:0;counter-reset:steps;margin:.5rem 0}
+.step-list li{counter-increment:steps;padding:.55rem 0 .55rem 2.4rem;position:relative;font-size:.93rem;line-height:1.7;border-bottom:1px solid rgba(0,0,0,.05)}
+.step-list li:last-child{border-bottom:none}
+.step-list li::before{content:counter(steps);position:absolute;left:0;top:.6rem;width:1.55rem;height:1.55rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;background:var(--peach-lt);color:var(--peach)}
+
+.warn-list{list-style:none;padding:0;margin:.5rem 0}
+.warn-list li{padding:.5rem 0 .5rem 1.8rem;position:relative;font-size:.93rem;line-height:1.65;border-bottom:1px solid rgba(0,0,0,.05)}
+.warn-list li:last-child{border-bottom:none}
+.warn-list li::before{content:"\2192";position:absolute;left:0;font-weight:800;color:var(--rose)}
+
+.emerg-box{background:var(--card);border:2px solid var(--rose);border-radius:18px;padding:1.4rem 1.6rem;margin:1rem 0;box-shadow:0 3px 14px rgba(240,160,176,.15)}
+.emerg-title{font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:600;color:#c04060;margin-bottom:1rem}
+.res-item{padding:.7rem 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.res-item:last-child{border-bottom:none}
+.res-name{font-weight:700;font-size:.93rem;color:#3a2820;margin-bottom:.15rem}
+.res-phone{font-size:1.1rem;font-weight:800;color:var(--peach);margin-bottom:.15rem}
+.res-desc{font-size:.83rem;color:var(--text-mid);line-height:1.5}
+
+.friend-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.8rem 0}
+.friend-col{border-radius:14px;padding:1.1rem 1.3rem}
+.fc-warn{background:var(--rose-lt);border:1px solid rgba(240,160,176,.4)}
+.fc-act{background:var(--mint-lt);border:1px solid rgba(141,213,192,.4)}
+.fc-hdr{font-size:.7rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.7rem}
+.fc-warn .fc-hdr{color:#c04060}.fc-act .fc-hdr{color:#2a8060}
+.friend-col ul{list-style:none;padding:0}
+.friend-col ul li{font-size:.86rem;line-height:1.6;padding:.35rem 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.friend-col ul li:last-child{border-bottom:none}
+
+.closing-q{background:linear-gradient(135deg,var(--peach-lt),var(--sky-lt));border-radius:20px;padding:2rem 2.25rem;text-align:center;margin:1.5rem 0}
+.closing-q blockquote{font-family:"Playfair Display",serif;font-size:1.15rem;font-style:italic;color:#3a2820;line-height:1.65;margin-bottom:.7rem}
+.closing-q cite{font-size:.78rem;color:var(--text-lt)}
+
+.refs-list{list-style:none;padding:0;counter-reset:refs}
+.refs-list li{counter-increment:refs;padding:.5rem 0 .5rem 2.3rem;position:relative;font-size:.78rem;line-height:1.6;color:var(--text-lt);border-bottom:1px solid rgba(0,0,0,.05)}
+.refs-list li:last-child{border-bottom:none}
+.refs-list li::before{content:"["counter(refs)"]";position:absolute;left:0;top:.53rem;font-size:.72rem;font-weight:800;color:var(--peach)}
+
+.sep{border:none;height:1.5px;background:linear-gradient(90deg,transparent,rgba(247,160,122,.3),transparent);margin:2.5rem 0}
+
+.slide-card{background:var(--card);border-radius:18px;padding:1.4rem 1.6rem;margin:.7rem 0;box-shadow:0 3px 14px var(--shadow)}
+.slide-card .sc-icon{font-size:1.8rem;margin-bottom:.55rem;display:block}
+.slide-card .sc-title{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:600;color:#3a2820;margin-bottom:.75rem;scroll-margin-top:68px}
+
+.checklist{list-style:none;padding:0;margin:.5rem 0}
+.checklist li{display:flex;align-items:flex-start;gap:.85rem;padding:.7rem 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.93rem;line-height:1.65}
+.checklist li:last-child{border-bottom:none}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--sky);flex-shrink:0;margin-top:.1rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.chk:hover{background:var(--sky-lt)}
+.chk.checked{background:var(--sky);border-color:var(--sky)}
+.chk.checked::after{content:"\2713";font-size:.7rem;font-weight:800;color:#fff}
+
+.conc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
+.conc-item{background:var(--card);border-radius:14px;padding:1rem 1.2rem;font-size:.9rem;line-height:1.6;box-shadow:0 2px 8px var(--shadow);border-top:3px solid var(--sky)}
+
+
+@media(max-width:768px){
+  .page-layout{grid-template-columns:1fr;padding:66px 1.2rem 3rem;gap:0}
+  .sidebar{display:none}
+  .land-inner{grid-template-columns:1fr}
+  .rewrite-wrap,.symp-grid,.friend-grid,.conc-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+.illo-wrap{display:flex;justify-content:center;margin:1.2rem 0}
+.fade-in{animation:fi .5s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div id="landing">
+<div class="land-deco">
+  
+  
+</div>
+<div class="land-inner">
+  <div class="land-text fade-in">
+    <p class="land-kicker">Психологическая поддержка</p>
+    <h1 class="land-title"><em>Неудача</em> —<br>это не ты</h1>
+    <p class="land-sub">Поддержка для тех, кто переживает тяжёлый момент после олимпиады или экзамена — и для тех, кто рядом.</p>
+    <div class="land-cards">
+      <div class="lcard lcard-teen" onclick="showSection('teen')">
+        <div class="lcard-icon">📚</div>
+        <div>
+          <div class="lcard-title">Я подросток</div>
+          <div class="lcard-desc">14–17 лет. Олимпиады, ЕГЭ, сложные моменты — это сюда.</div>
+        </div>
+        <div class="lcard-arrow">→</div>
+      </div>
+      <div class="lcard lcard-adult" onclick="showSection('adult')">
+        <div class="lcard-icon">🧑‍🏫</div>
+        <div>
+          <div class="lcard-title">Я взрослый</div>
+          <div class="lcard-desc">Родитель или учитель — хочу помочь ребёнку правильно.</div>
+        </div>
+        <div class="lcard-arrow">→</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="teen" class="content-section">
+<nav class="top-nav" id="nav-teen">
+  <div class="nav-logo">Неудача — это не ты</div>
+  <ul class="nav-links">
+    <li><a href="#t-intro">Вступление</a></li>
+    <li><a href="#t-stress">Стресс</a></li>
+    <li><a href="#t-theory">Теория</a></li>
+    <li><a href="#t-practices">Практики</a></li>
+    <li><a href="#t-when">Помощь</a></li>
+    <li><a href="#t-friend">Другу</a></li>
+    <li><a href="#t-end">Финал</a></li>
+    <li><a href="#t-refs">Ссылки</a></li>
+  </ul>
+  <button class="nav-back" onclick="goHome()">← Главная</button>
+</nav>
+<div class="prog-bar" id="teen-prog" style="width:0"></div>
+<button class="back-top" id="teen-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div class="page-layout fade-in">
+<aside class="sidebar">
+  <p class="sidebar-label">Содержание</p>
+  <ul class="sidebar-nav">
+    <li><a href="#t-intro">Вступление</a></li>
+    <li><a href="#t-stress">Как проявляется стресс</a></li>
+    <li><a href="#t-why">Почему так происходит</a></li>
+    <li><a href="#t-howhelp">Как поможет брошюра</a></li>
+    <li><a href="#t-theory">Самосострадание</a></li>
+    <li><a href="#t-kindness" class="sub">— Доброта к себе</a></li>
+    <li><a href="#t-humanity" class="sub">— Общая человечность</a></li>
+    <li><a href="#t-mindfulness" class="sub">— Осознанность</a></li>
+    <li><a href="#t-notlazy">Не лень и слабость</a></li>
+    <li><a href="#t-works">Уже работает</a></li>
+    <li><a href="#t-practices">Три практики</a></li>
+    <li><a href="#t-p1" class="sub">— Практика 1</a></li>
+    <li><a href="#t-p2" class="sub">— Практика 2</a></li>
+    <li><a href="#t-p3" class="sub">— Практика 3</a></li>
+    <li><a href="#t-growth">Что можно извлечь</a></li>
+    <li><a href="#t-when">Когда не справиться</a></li>
+    <li><a href="#t-resources">Куда обратиться</a></li>
+    <li><a href="#t-friend">Поделись с другом</a></li>
+    <li><a href="#t-end">Напоследок</a></li>
+    <li><a href="#t-refs">Ссылки</a></li>
+  </ul>
+</aside>
+<main class="main-content">
+<div class="page-hero">
+  <div class="hero-badge">📚 Брошюра для школьников 14–17 лет</div>
+  <h1 class="hero-title"><em>Неудача</em> — это не ты.<br>Как это принять и прожить</h1>
+  <p class="hero-sub">Брошюра для школьников 14–17 лет, которые участвуют в олимпиадах, занимаются наукой, готовятся к ЕГЭ и иногда сталкиваются с очень тяжелыми неудачами.</p>
+  <p class="hero-note">Эта брошюра не заменяет психолога или врача. Но она может дать тебе опору в сложный момент.</p>
+</div>
+
+<section class="section-block" id="t-intro">
+  <div class="pill-header"><span class="ph-icon">🌿</span>01 — Вступление</div>
+  <h2 class="section-title">Вступление</h2>
+  <p>Если ты открыл эту брошюру, возможно, сейчас у тебя непростой период. Может быть, ты не прошел на заключительный этап, не получил заветный диплом, не набрал нужные баллы на перечневой, не оправдал ожидания учителей, родителей или, что бывает еще тяжелее, свои собственные. Может быть, тебе кажется, что ты всех подвел, что теперь у тебя меньше шансов на будущее. А может быть, ты ничего не чувствуешь, кроме усталости и пустоты. <strong>Это очень тяжело, но важно понимать, что практически каждый, кто занимается чем-то сложным или стремится к большим достижениям, проходит через это.</strong></p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-stress">
+  <div class="pill-header ph-rose"><span class="ph-icon">💭</span>02 — Признаки стресса</div>
+  <h2 class="section-title">Итак, как может проявляться стресс после неудачи</h2>
+  <div class="symp-grid">
+    <div class="symp-item"><strong>Мысли возвращаются к неудаче</strong>ты прокручиваешь задание снова и снова, пытаясь понять, что и где «сломалось»</div>
+    <div class="symp-item"><strong>Сильная самокритика</strong>мысли вроде «я недостаточно умный», «я всё испортил», «надо было лучше» звучат рефреном</div>
+    <div class="symp-item"><strong>Чувство стыда</strong>не хочется встречаться с людьми, которые за тебя переживали, сложно смотреть им в глаза</div>
+    <div class="symp-item"><strong>Все справились лучше</strong>возникает ощущение, что все вокруг более талантливые, умные</div>
+    <div class="symp-item"><strong>Падает мотивация</strong>не хочется начинать новые задачи — есть ощущение, что «всё бесполезно»</div>
+    <div class="symp-item"><strong>Сложно сосредоточиться</strong>мысли ускользают, возвращаются к неудаче, даже если пытаешься заняться другим</div>
+    <div class="symp-item"><strong>Меняется поведение</strong>ты можешь становиться более раздражительным с близкими, замыкаться и избегать общения</div>
+    <div class="symp-item"><strong>Меняется физическое состояние</strong>нарушается сон, меняется аппетит — его может не быть или хочется есть «на автомате»</div>
+  </div>
+  <div class="symp-item" style="margin-top:.5rem;border-radius:12px"><strong>Один результат перечёркивает всё</strong>как будто всё, что было до этого, «обесценилось»</div>
+  <div class="callout co-mint" style="margin-top:1rem">
+    <div class="callout-label">✨ Это нормально</div>
+    <p>Если ты узнал себя хотя бы в нескольких пунктах — это <strong>нормальная реакция психики на значимую неудачу</strong>.</p>
+  </div>
+</section>
+
+<section class="section-block" id="t-why">
+  <h3 class="section-title-sm">Почему так происходит?</h3>
+  <p>Когда ты долго готовишься, вкладываешь силы и связываешь с результатом ожидания — этот результат начинает восприниматься не просто как «одна попытка» или очередная задача, а как <strong>оценка тебя самого, твоей личности.</strong></p>
+  <p>В момент неудачи мозг часто делает несколько автоматических шагов:</p>
+  <div style="display:flex;justify-content:center;margin:1rem 0 1.4rem">
+    <svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px" role="img">
+      <title>Автоматическая реакция мозга на неудачу</title>
+      <defs>
+        <marker id="ba" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#c06030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- центральный блок -->
+      <rect x="255" y="80" width="170" height="52" rx="14" fill="#fde8db" stroke="#f7a07a" stroke-width="1.8"/>
+      <text x="340" y="101" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12" fill="#c06030" font-weight="800">НЕУДАЧА</text>
+      <text x="340" y="120" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#9a5030">результат = оценка тебя</text>
+
+      <!-- стрелки от центра -->
+      <line x1="255" y1="94" x2="172" y2="62" stroke="#c06030" stroke-width="1.3" opacity=".6" marker-end="url(#ba)"/>
+      <line x1="255" y1="116" x2="172" y2="148" stroke="#c06030" stroke-width="1.3" opacity=".6" marker-end="url(#ba)"/>
+      <line x1="425" y1="94" x2="508" y2="62" stroke="#c06030" stroke-width="1.3" opacity=".6" marker-end="url(#ba)"/>
+      <line x1="425" y1="116" x2="508" y2="148" stroke="#c06030" stroke-width="1.3" opacity=".6" marker-end="url(#ba)"/>
+      <line x1="340" y1="80" x2="340" y2="50" stroke="#c06030" stroke-width="1.3" opacity=".6" marker-end="url(#ba)"/>
+
+      <!-- верхний блок -->
+      <rect x="255" y="10" width="170" height="40" rx="10" fill="#fdf5d0" stroke="#f5c842" stroke-width="1.2"/>
+      <text x="340" y="26" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#9a7808" font-weight="700">прокрутка ситуации</text>
+      <text x="340" y="40" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#9a7808" font-weight="700">снова и снова</text>
+
+      <!-- верхний левый -->
+      <rect x="30" y="30" width="142" height="40" rx="10" fill="#fde8ee" stroke="#f0a0b0" stroke-width="1.2"/>
+      <text x="101" y="46" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c04060" font-weight="700">фокус только</text>
+      <text x="101" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c04060" font-weight="700">на ошибке</text>
+
+      <!-- нижний левый -->
+      <rect x="30" y="130" width="142" height="40" rx="10" fill="#ece8f8" stroke="#b8a8e0" stroke-width="1.2"/>
+      <text x="101" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#6040a8" font-weight="700">сравнение с теми,</text>
+      <text x="101" y="160" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#6040a8" font-weight="700">кто справился лучше</text>
+
+      <!-- верхний правый -->
+      <rect x="508" y="30" width="142" height="40" rx="10" fill="#d8f5ec" stroke="#8dd5c0" stroke-width="1.2"/>
+      <text x="579" y="46" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#2a8060" font-weight="700">обобщение:</text>
+      <text x="579" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#2a8060" font-weight="700">«я в целом плохой»</text>
+
+      <!-- нижний правый -->
+      <rect x="508" y="130" width="142" height="40" rx="10" fill="#fde8db" stroke="#f7a07a" stroke-width="1.2"/>
+      <text x="579" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c06030" font-weight="700">жёсткая самокритика</text>
+      <text x="579" y="160" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c06030" font-weight="700">«чтобы собраться»</text>
+
+      <!-- итоговая стрелка вниз -->
+      <line x1="340" y1="132" x2="340" y2="162" stroke="#f0a0b0" stroke-width="1.3" opacity=".7" marker-end="url(#ba)"/>
+      <rect x="200" y="162" width="280" height="36" rx="12" fill="#fdeee4" stroke="#f0a0b0" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="340" y="178" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9.5" fill="#c04060" font-weight="800">стресс усиливается</text>
+      <text x="340" y="192" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c04060">восстановление дольше и тяжелее</text>
+    </svg>
+  </div>
+
+  <div class="brain-grid">
+    <div class="brain-item bi-1"><strong>Сужает фокус до ошибки</strong>ты начинаешь видеть только то, где не получилось, игнорируя всё остальное, все свои достижения и заслуги</div>
+    <div class="brain-item bi-2"><strong>Обобщает</strong>из «не получилось в этот раз» появляется мысль «я в целом недостаточно хороший»</div>
+    <div class="brain-item bi-3"><strong>Сравнивает</strong>внимание автоматически уходит на тех, кто справился лучше в этот раз, и создаётся ощущение, что «все нормальные, а я нет»</div>
+    <div class="brain-item bi-4"><strong>Пытается «исправить» через контроль</strong>поэтому ты снова и снова прокручиваешь ситуацию, как будто это может что-то изменить</div>
+    <div class="brain-item bi-5"><strong>Включает самокритику как способ «собраться»</strong>мозг как бы говорит: «если я буду жёстче к себе, я не допущу этого снова»</div>
+  </div>
+  <div class="callout co-rose">
+    <div class="callout-label">⚠️ Важно понять</div>
+    <p>Проблема в том, что это работает наоборот. Такая реакция усиливает стресс и делает восстановление дольше и тяжелее.</p>
+  </div>
+</section>
+
+<section class="section-block" id="t-howhelp">
+  <h3 class="section-title-sm">Как может помочь эта брошюра</h3>
+  <p>Важно понимать, что брошюра — не «волшебная таблетка». Она не уберёт боль полностью и не сделает так, что тебе станет хорошо за одну минуту.</p>
+  <p>Также здесь не будет советов вроде «отдохни», «пойди погуляй с друзьями» или «займись спортом». Это всё действительно может быть полезно — но мы понимаем, что когда тебе по-настоящему плохо, на это часто нет сил.</p>
+  <p>Вместо этого мы расскажем про одну <strong>простую и научно обоснованную психологическую методику</strong>, которая помогает людям переживать ошибки и неудачи более устойчиво.</p>
+  <p>Она не требует особых условий, долгой подготовки или «идеального состояния». Её можно начать применять даже тогда, когда тебе уже тяжело.</p>
+  <p>Она может помочь тебе:</p>
+  <ul class="doc-list">
+    <li>немного снизить давление на себя;</li>
+    <li>лучше понять, что с тобой происходит;</li>
+    <li>пережить этот период без лишнего самоуничтожения;</li>
+    <li>чуть быстрее вернуться в рабочее состояние.</li>
+  </ul>
+  <p>Иногда даже небольшое изменение в том, <strong>как ты относишься к себе в этот момент</strong>, уже меняет то, как ты проходишь через неудачу.</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-theory">
+  <div class="pill-header ph-lav"><span class="ph-icon">📖</span>03 — Теория</div>
+  <h2 class="section-title">Немного теории о самосострадании</h2>
+  <div class="illo-wrap" style="display:flex;justify-content:center;margin:1.4rem 0 1.8rem">
+    <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:580px" role="img">
+      <title>Три компонента самосострадания</title>
+      <defs>
+        <marker id="tha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#f7a07a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- стрелки -->
+      <line x1="202" y1="90" x2="238" y2="90" stroke="#f7a07a" stroke-width="1.5" opacity=".7" marker-end="url(#tha)"/>
+      <line x1="442" y1="90" x2="478" y2="90" stroke="#f7a07a" stroke-width="1.5" opacity=".7" marker-end="url(#tha)"/>
+      <!-- круг 1 -->
+      <circle cx="102" cy="90" r="82" fill="#fdeee4" stroke="#f7a07a" stroke-width="1.8"/>
+      <text x="102" y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8" fill="#c06030" font-weight="800" letter-spacing="1">КОМПОНЕНТ 1</text>
+      <text x="102" y="90" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">Доброта</text>
+      <text x="102" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">к себе</text>
+      <!-- круг 2 -->
+      <circle cx="340" cy="90" r="82" fill="#fdf5d0" stroke="#f5c842" stroke-width="1.8"/>
+      <text x="340" y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8" fill="#9a7808" font-weight="800" letter-spacing="1">КОМПОНЕНТ 2</text>
+      <text x="340" y="90" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">Общая</text>
+      <text x="340" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">человечность</text>
+      <!-- круг 3 -->
+      <circle cx="578" cy="90" r="82" fill="#ece8f8" stroke="#b8a8e0" stroke-width="1.8"/>
+      <text x="578" y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8" fill="#6040a8" font-weight="800" letter-spacing="1">КОМПОНЕНТ 3</text>
+      <text x="578" y="90" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">Осознан-</text>
+      <text x="578" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="14.5" fill="#3a2820" font-style="italic">ность</text>
+    </svg>
+  </div>
+
+  <p><strong>Самосострадание</strong> — это психологический конструкт, подробно разработанный психологом Кристин Нефф. В большой обзорной статье 2023 года Нефф описывает самосострадание как поддерживающее и доброжелательное отношение к себе в моменты ошибок и жизненных трудностей [1]. Это не "жалость к себе" и не отказ от требований к себе. Скорее это более здоровый и устойчивый способ отнестись к себе, когда что-то пошло не так.</p>
+  <p>По Нефф, самосострадание включает три основных компонента, каждый из которых особенно важен для подростков, которые много учатся и часто оценивают себя через результат.</p>
+
+  <div class="theory-card tc-peach" id="t-kindness">
+    <p class="t-num">Компонент 1</p>
+    <h3 class="t-title">Доброта к себе вместо самоуничижения</h3>
+    <p>Доброта к себе — это способность в трудный момент разговаривать с собой не как с врагом, а как с человеком, которому тяжело. Звучит просто, но для олимпиадников это часто самый сложный пункт. Многие ошибочно полагают, что жесткая самокритика — это топливо успеха: если давить на себя сильнее, то якобы и результат будет выше.</p>
+    <p>Доброта к себе не означает "мне все можно" и "ничего страшного, можно больше не стараться". Она означает другое: "мне сейчас правда больно, и я не буду добавлять к этой боли еще и унижение".</p>
+    <div class="callout co-peach">
+      <div class="callout-label">🤝 Попробуй</div>
+      <p><strong>Попробуй на минуту представить простую ситуацию: к тебе приходит близкий друг и говорит:</strong></p>
+      <p>«Я провалился. У меня ничего не получилось. Я, кажется, хуже всех». Скорее всего, ты не скажешь ему: «да, ты правда слабый» или «ну ты и облажался». Скорее ты искренне скажешь что-то вроде: «ты правда много готовился», «один результат ничего не решает», «это неприятно, но это не делает тебя хуже», «у тебя ещё будет шанс». <strong>Скажи это всё себе самому.</strong></p>
+    </div>
+  </div>
+
+  <div class="theory-card tc-mint" id="t-humanity">
+    <p class="t-num" style="color:#2a8060">Компонент 2</p>
+    <h3 class="t-title">Общая человечность вместо изоляции</h3>
+    <p>Второй компонент — общая человечность. Это понимание, что ошибки, провалы, усталость, зависть, стыд — это часть человеческого опыта. Когда человеку очень плохо, ему часто кажется, что все остальные как-то справляются, а он один оказался недостаточно умным, собранным или талантливым. Самосострадание возвращает более реалистичную картину: неудачи случаются у очень способных людей.</p>
+    <p>Для школьников, которые учатся в сильных школах с установкой на высокие результаты, этот пункт особенно важен. В среде, где многие достигают многого, легко начать считать чужой успех нормой, а собственный провал — личным дефектом. Общая человечность помогает выйти из этой ловушки сравнения. Она не отменяет твою боль, но убирает ощущение одиночества и исключённости.</p>
+    <div class="callout co-mint">
+      <div class="callout-label">🌍 Попробуй расширить картину</div>
+      <p><strong>Попробуй немного «расширить картину», даже если это ощущается непривычно. Сейчас мозг показывает тебе очень узкий фрагмент: тех, у кого получилось, и только твой собственный результат. Но это не вся реальность. Задай себе простые вопросы: сколько человек вообще участвовало? сколько из них не прошли дальше? Сколько талантливых людей не доходят до финалов с первой или даже с нескольких попыток? В любой серьёзной олимпиаде проходит лишь небольшой процент участников. Это означает, что большинство — в том числе очень способные — в какой-то момент сталкиваются с неудачей.</strong></p>
+    </div>
+    <p>Если можешь, вспомни конкретных людей. Почти у каждого сильного ученика есть опыт, когда у него не получилось. Просто об этом редко говорят. Люди, которые в итоге достигают высокого уровня, почти всегда проходили через этапы, где у них не получалось. Неудача — это не отклонение, а часть пути.</p>
+  </div>
+
+  <div class="theory-card tc-lav" id="t-mindfulness">
+    <p class="t-num" style="color:#6040a8">Компонент 3</p>
+    <h3 class="t-title">Осознанность вместо погружения в переживания</h3>
+    <p>Третий компонент — осознанность. В контексте самосострадания это означает заметить, что с тобой происходит, не отрицая переживаний и не растворяясь в них полностью. Осознанность — это не холодная отстранённость и не требование «ни о чём не думать». Это скорее способность честно сказать: «Да, мне очень плохо. Да, мне стыдно. Да, я сейчас злой и разбитый».</p>
+    <p>Осознанность важна потому, что без неё мы обычно проваливаемся в одну из двух крайностей. Либо начинаем подавлять чувства, либо тонем в эмоциях целиком и перестаём видеть что-либо, кроме своей неудачи. Осознанность помогает удержаться посередине: не врать себе и не утонуть.</p>
+    <div class="callout co-lav">
+      <div class="callout-label">🧘 Попробуй</div>
+      <p><strong>Попробуй сделать простой шаг — назвать то, что ты сейчас чувствуешь. Не общими словами вроде «всё плохо», а чуть точнее: «мне стыдно», «мне обидно», «я злюсь», «мне тревожно», «я устал». Это может казаться мелочью, но исследования показывают, что простое называние эмоций уже снижает их интенсивность — ты как будто немного «выходишь» из них и начинаешь их наблюдать, а не только проживать.</strong></p>
+      <p><strong>Можно добавить ещё один шаг: отделить себя от мысли. Вместо «я провалился и я неудачник» попробовать сформулировать так: «у меня есть мысль, что я неудачник». Это звучит странно, но это важное различие: мысль — это не факт, а просто реакция мозга в момент стресса.</strong></p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="t-notlazy">
+  <div class="pill-header ph-yel"><span class="ph-icon">💪</span>04 — Мотивация</div>
+  <h2 class="section-title">Самосострадание — это не про лень, слабость и разгильдяйство</h2>
+  <p>Один из самых частых мифов о самосострадании заключается в том, что если начать относиться к себе мягче, то пропадёт мотивация: «я расслаблюсь и перестану стараться». Однако исследования показывают обратное.</p>
+  <p>Люди с более высоким уровнем самосострадания:</p>
+  <ul class="doc-list">
+    <li>не сдаются после ошибок и тратят больше времени на учебу,</li>
+    <li>чаще пытаются исправить результат,</li>
+    <li>и в целом более устойчиво реагируют на трудности [2][5].</li>
+  </ul>
+  <p>Также было показано, что само убеждение «самосострадание делает человека ленивым» на самом деле мешает — такие люди реже используют этот подход и чаще застревают в неэффективных реакциях на неудачу [5].</p>
+  <div class="callout co-rose">
+    <div class="callout-label">❗ Запомни</div>
+    <p>Когда ты постоянно давишь на себя, это не делает тебя сильнее.</p>
+    <p>Это делает тебя более тревожным, уставшим и менее готовым пробовать снова.</p>
+  </div>
+</section>
+
+<section class="section-block" id="t-works">
+  <h3 class="section-title-sm">Принцип самосострадания уже начал работать</h3>
+  <p>Повторимся: одна брошюра — это не «волшебное решение», и одного прочтения обычно недостаточно, чтобы полностью изменить состояние. Но есть важный момент, на который указывают исследования: даже простое знакомство с идеей самосострадания может дать первый полезный сдвиг.</p>
+  <p>Есть исследования, в которых даже короткие вмешательства — где людям просто объясняют идею самосострадания и предлагают немного её применить — приводят к снижению самокритики и улучшению состояния, в том числе у подростков [6][7].</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-practices">
+  <div class="pill-header ph-mint"><span class="ph-icon">🌱</span>05 — Практики</div>
+  <h2 class="section-title">Что можно сделать, если у тебя появилось немного сил</h2>
+  <div style="display:flex;justify-content:center;margin:1rem 0 1.6rem">
+    <svg viewBox="0 0 680 90" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:580px" role="img">
+      <title>Три практики самосострадания</title>
+      <defs>
+        <marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9a8a84" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="20"  y="10" width="190" height="70" rx="18" fill="#fdeee4" stroke="#f7a07a" stroke-width="1.5"/>
+      <text x="115" y="36" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#c06030" font-weight="800" letter-spacing=".5">ПРАКТИКА 1</text>
+      <text x="115" y="53" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">пауза</text>
+      <text x="115" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">60–90 секунд</text>
+
+      <line x1="210" y1="45" x2="248" y2="45" stroke="#9a8a84" stroke-width="1.3" opacity=".6" marker-end="url(#pa)"/>
+
+      <rect x="248" y="10" width="190" height="70" rx="18" fill="#d8f5ec" stroke="#8dd5c0" stroke-width="1.5"/>
+      <text x="343" y="36" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#2a8060" font-weight="800" letter-spacing=".5">ПРАКТИКА 2</text>
+      <text x="343" y="53" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">переписать</text>
+      <text x="343" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">внутренний монолог</text>
+
+      <line x1="438" y1="45" x2="476" y2="45" stroke="#9a8a84" stroke-width="1.3" opacity=".6" marker-end="url(#pa)"/>
+
+      <rect x="476" y="10" width="184" height="70" rx="18" fill="#ece8f8" stroke="#b8a8e0" stroke-width="1.5"/>
+      <text x="568" y="36" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" fill="#6040a8" font-weight="800" letter-spacing=".5">ПРАКТИКА 3</text>
+      <text x="568" y="53" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">план на</text>
+      <text x="568" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" fill="#3a2820">ближайшие часы</text>
+    </svg>
+  </div>
+
+  <p>Ниже — три практики, которые не требуют особой подготовки и обычно доступны даже в состоянии сильного выгорания. Они не обязаны "сработать идеально". Их задача скромнее: немного снизить внутренний накал, вернуть контакт с собой и не дать самокритике полностью захватить ситуацию.</p>
+
+  <div class="card card-accent" id="t-p1">
+    <p class="c-num">Практика 1</p>
+    <p class="c-title">Самосострадательная пауза на 60–90 секунд</p>
+    <p>Эта практика очень проста. Ее можно делать мысленно, можно шепотом, можно записывать.</p>
+    <ol class="step-list">
+      <li>Сначала назови факт без оценки: "Мне сейчас тяжело" или "Мне очень стыдно из-за результата".</li>
+      <li>Потом добавь компонент общей человечности: "Такое бывает со многими. Я не один человек в мире, который сейчас переживает провал".</li>
+      <li>Затем скажи себе фразу доброты к себе. Например: "Сейчас мне нужна поддержка, а не дополнительное унижение", "Я могу отнестись к себе чуть мягче", "Этот момент тяжелый, но он не равен всей моей жизни".</li>
+      <li>Если хочется, положи руку на грудь или предплечье. Для некоторых людей это помогает телу немного успокоиться.</li>
+    </ol>
+    <div class="callout co-peach" style="margin-top:.8rem">
+      <div class="callout-label">💡 Почему это работает</div>
+      <p>Почему эта практика хороша? Потому что она короткая. Она не требует "очистить сознание" или резко поверить в хорошее. Она просто останавливает автоматический поток самобичевания и вставляет в него более здоровую мысль.</p>
+    </div>
+  </div>
+
+  <div class="card card-accent ca-mint" id="t-p2">
+    <p class="c-num" style="color:#2a8060">Практика 2</p>
+    <p class="c-title">Переписать внутренний монолог</p>
+    <p>После неудачи внутри часто звучат жестокие фразы: "я бездарность", "я все испортил", "теперь уже поздно", "если бы я был умнее, этого бы не было". Эта практика нужна не для того, чтобы заменить их на правду, в которой меньше насилия над собой и меньше обобщений.</p>
+    <ol class="step-list">
+      <li>Возьми лист или заметки в телефоне.</li>
+      <li>В левом столбце запиши 3–5 жестких мыслей, которые крутятся у тебя в голове.</li>
+      <li>В правом столбце напиши более точный и человечный вариант. Не сахарный, а честный.</li>
+    </ol>
+    <div class="rewrite-wrap">
+      <div class="rw-col rw-left">
+        <p class="rw-hdr">Жёсткая мысль</p>
+        <div class="rw-row">«Я все испортил»</div>
+        <div class="rw-row">«Все вокруг лучше меня»</div>
+        <div class="rw-row">«Я больше ничего не смогу»</div>
+      </div>
+      <div class="rw-col rw-right">
+        <p class="rw-hdr">Честный вариант</p>
+        <div class="rw-row">«Я очень расстроен результатом, но один результат не равен всей моей работе».</div>
+        <div class="rw-row">«Сейчас мне особенно больно сравнивать себя с другими, но я не вижу полной картины их жизни».</div>
+        <div class="rw-row">«Сейчас я истощен, поэтому мне трудно верить в будущее. Это чувство пройдет не сразу, но оно не является фактом».</div>
+      </div>
+    </div>
+    <p style="margin-top:.7rem">Такое упражнение не обнуляет эмоции, но оно снижает когнитивную жесткость.</p>
+  </div>
+
+  <div class="card card-accent ca-lav" id="t-p3">
+    <p class="c-num" style="color:#6040a8">Практика 3</p>
+    <p class="c-title">План на ближайшие часы, а не всю жизнь</p>
+    <p>Когда очень плохо, мозг начинает требовать невозможного: «разберись со всем сразу», «реши, что делать дальше», «восстанови контроль». Это только усиливает давление. В такие моменты полезно сделать шаг назад и сильно упростить задачу: не нужно решать всю жизнь — достаточно прожить ближайшие несколько часов.</p>
+    <p>Попробуй задать себе один простой вопрос: «что мне нужно сделать, чтобы стало чуть менее тяжело прямо сейчас?» Это может быть что-то очень простое: поесть или выпить чаю, лечь спать или просто полежать, включить фильм или музыку, чтобы немного переключиться, написать одному человеку, которому ты доверяешь.</p>
+    <p>Если есть силы, можно добавить один небольшой шаг «на будущее», но без давления: не «всё исправить», а просто отметить, что ты вернёшься к этому позже. Этот подход может казаться слишком простым, но именно простота делает его работающим. В сложном состоянии важен не идеальный план, а реалистичный следующий шаг, который ты действительно можешь сделать.</p>
+  </div>
+</section>
+
+<section class="section-block" id="t-growth">
+  <h3 class="section-title-sm">Можно ли получить что-то из своей неудачи</h3>
+  <p>Мы не хотим скатиться в токсичную формулу «любая неудача — это полезно и хорошо». Нет. Неудача может быть очень болезненной, несправедливой и выбивающей из колеи. Тебе не нужно быть за неё благодарным. Но вопрос всё равно остаётся важным: можно ли со временем извлечь из неё что-то полезное? Обычно — да.</p>
+  <p>В психологии есть понятие резистентности, или устойчивости. Это способность восстанавливаться после трудностей и продолжать движение. Резистентность не означает не чувствовать боли. Она означает не превращать падение в окончательный приговор. И именно этот навык оказывается важнее, чем один конкретный результат [10].</p>
+  <p>Когда говорят о будущей успешности человека, исследования указывают не на олимпиадные победы, а на сочетание факторов: настойчивость, добросовестность, саморегуляция, умение продолжать работу, учиться на обратной связи и выдерживать сложные периоды [8][9]. Это означает простую вещь: провал на олимпиаде или неудачный экзамен никогда не является надёжным предсказанием дальнейшей жизни.</p>
+  <p>Со временем может оказаться, что ты лучше понимаешь свои уязвимые места — не как повод для стыда, а как материал для роста. Ты можешь научиться переживать ошибки без самоуничтожения, и это навык, который пригодится далеко за пределами олимпиад. Постепенно появляется способность отделять свою ценность как человека от конкретного результата в списке или диплома. Может измениться и мотивация: не только «если я не победил, значит я ничто», а «я могу продолжать двигаться, даже если сейчас споткнулся».</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-when">
+  <div class="pill-header ph-rose"><span class="ph-icon">🤝</span>06 — Помощь</div>
+  <h2 class="section-title">Когда уже самому не справиться</h2>
+  <p>Очень важно знать границу между тяжелым, но обычным стрессом и состоянием, в котором уже нужна внешняя помощь. Просить помощи — не слабость и не "срыв дисциплины". <strong>Это взрослое и ответственное действие.</strong></p>
+  <p>Точно стоит обратиться за помощью, если ты замечаешь у себя одно или несколько из следующих состояний:</p>
+  <ul class="warn-list">
+    <li>мысли вроде «я не хочу жить»;</li>
+    <li>мысли о самоповреждении;</li>
+    <li>ощущение полной безнадежности, которое держится не один день и не становится слабее;</li>
+    <li>ты почти не спишь или, наоборот, почти не можешь встать с кровати;</li>
+    <li>ты перестал есть или ешь совсем хаотично на фоне сильного стресса;</li>
+    <li>ты изолировался от всех;</li>
+    <li>тебе страшно оставаться наедине с собственными мыслями;</li>
+    <li>ты понимаешь, что можешь причинить себе вред</li>
+  </ul>
+  <p>В таких случаях не нужно убеждать себя, что ты "должен справиться сам". Нет, не должен. Когда человеку очень плохо, его мышление может становиться жестче и безнадежнее. Внешняя помощь в этот момент не слабость, а защита.</p>
+  <div class="emerg-box" id="t-resources">
+    <p class="emerg-title">📞 Куда можно обратиться анонимно</p>
+    <div class="res-item">
+      <p class="res-name">Телефон доверия для детей, подростков и их родителей (Россия)</p>
+      <p class="res-phone">8-800-2000-122</p>
+      <p class="res-desc">бесплатная линия, работает круглосуточно по всей стране; можно позвонить анонимно и поговорить о любом состоянии: от стресса и тревоги до очень тяжёлых мыслей.</p>
+    </div>
+    <div class="res-item">
+      <p class="res-name"><a href="https://pomoschryadom.ru" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Помощь рядом — pomoschryadom.ru</a></p>
+      <p class="res-desc">онлайн-чат психологической помощи для подростков; можно написать анонимно и получить поддержку в переписке.</p>
+    </div>
+    <div class="res-item">
+      <p class="res-name"><a href="https://tvoya-territoria.ru" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Твоя территория — tvoya-territoria.ru</a></p>
+      <p class="res-desc">ещё один онлайн-сервис психологической помощи для подростков и молодых людей; работает в формате чата и электронной переписки.</p>
+    </div>
+    <div class="res-item" style="background:var(--peach-lt);border-radius:10px;padding:.9rem 1rem;margin-top:.3rem;border:none">
+      <p style="font-size:.88rem;font-weight:800;color:#c06030;line-height:1.65;margin:0;letter-spacing:.02em">🏫 Напоминаем, что психологи школы всегда готовы вас выслушать и оказать поддержку. Вы знаете, где их найти.</p>
+    </div>
+  </div>
+  <p>Даже если тебе кажется, что твоя ситуация "недостаточно серьезная" для обращения, это не повод молчать. Люди пишут и звонят не только тогда, когда уже совсем край. Наоборот: чем раньше ты с кем-то разделишь происходящее, тем легче не дойти до точки, где совсем страшно.</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-friend">
+  <div class="pill-header ph-sky"><span class="ph-icon">👥</span>07 — Другу</div>
+  <h2 class="section-title">Поделись с другом</h2>
+  <p>Иногда эту брошюру читает не тот, кому плохо, а тот, кто заметил, что тяжело его другу. Это очень важно. В подростковом возрасте состояние может меняться быстро, и поддержка со стороны близких часто играет большую роль.</p>
+  <div class="friend-grid">
+    <div class="friend-col fc-warn">
+      <p class="fc-hdr">На что стоит обратить внимание у друга:</p>
+      <ul>
+        <li>он начал часто говорить о себе очень жёстко: «я никто», «всё было зря», «я тупой»;</li>
+        <li>после неудачи он резко закрылся: перестал отвечать, выходить на связь, участвовать в обычной жизни;</li>
+        <li>его шутки стали мрачными и тяжёлыми;</li>
+        <li>у него заметно изменился сон, аппетит или интерес к тому, что раньше было важно;</li>
+        <li>он выглядит сильно подавленным и как будто потерял силы.</li>
+      </ul>
+    </div>
+    <div class="friend-col fc-act">
+      <p class="fc-hdr">Что можно сделать:</p>
+      <ul>
+        <li>не обесценивать его чувства словами «да ладно, всё нормально»;</li>
+        <li>не читать лекции и не давить фразами вроде «соберись»;</li>
+        <li>дать понять, что ты рядом, что он не один, дать ссылку на эту брошюру;</li>
+        <li>если тебе кажется, что ситуация серьёзная, важно обратиться к взрослым, даже если это непросто.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Иногда помощь — это просто быть рядом и не делать вид, что ничего не происходит.</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-end">
+  <div class="pill-header"><span class="ph-icon">✨</span>08 — Напоследок</div>
+  <h2 class="section-title">Напоследок</h2>
+  <p>Если сейчас у тебя перед глазами только один факт — твоя неудача, — попробуй удержать рядом с ним еще несколько фактов. Ты переживаешь тяжелый момент, но тяжелый момент не равен всей твоей жизни. Ты можешь быть очень способным человеком и все равно провалиться в конкретный день. Ты можешь быть очень уставшим, очень злым, очень разочарованным — и все равно оставаться человеком, достойным уважения, помощи и бережного отношения.</p>
+  <p>Победа в олимпиаде, высокий балл или диплом — это важно. Не нужно делать вид, что это пустяк. Но это не единственный и не окончательный ответ на вопрос, кем ты являешься и что у тебя впереди.</p>
+  <div class="closing-q">
+    <blockquote>Дорогу осилит идущий — не потому, что он никогда не падает, а потому, что после падения ему помогают подняться, и он со временем учится подниматься бережнее.</blockquote>
+  </div>
+  <p>Если после прочтения тебе стало хотя бы на пять процентов легче — это уже не мало. Если нет, это тоже не значит, что с тобой что-то не так. Возможно, тебе нужна не брошюра, а живой человек рядом. Пожалуйста, дай ему шанс появиться.</p>
+</section>
+
+<hr class="sep">
+
+<section class="section-block" id="t-refs">
+  <div class="pill-header ph-lav"><span class="ph-icon">🔎</span>09 — Ссылки</div>
+  <h2 class="section-title">Список ссылок для недоверчивых</h2>
+  <ol class="refs-list">
+    <li>Neff, K. D. (2023). Self-Compassion: Theory, Method, Research, and Intervention. Annual Review of Psychology, 74, 193–218. DOI: 10.1146/annurev-psych-032420-031047.</li>
+    <li>Breines, J. G., &amp; Chen, S. (2012). Self-Compassion Increases Self-Improvement Motivation. Personality and Social Psychology Bulletin, 38(9), 1133–1143. DOI: 10.1177/0146167212445599.</li>
+    <li>Ferrari, M., Hunt, C., Harrysunker, A., Abbott, M. J., Beath, A. P., &amp; Einstein, D. A. (2019). Self-Compassion Interventions and Psychosocial Outcomes: A Meta-Analysis of RCTs. Mindfulness, 10, 1455–1473. DOI: 10.1007/s12671-019-01134-6.</li>
+    <li>Marsh, I. C., Chan, S. W. Y., &amp; MacBeth, A. (2018). Self-Compassion and Psychological Distress in Adolescents: A Meta-Analysis. Mindfulness, 9, 1011–1027. DOI: 10.1007/s12671-017-0850-7.</li>
+    <li>Chwyl, C., Chen, P., Zaki, J., &amp; Zhang, J. W. (2021). Beliefs About Self-Compassion: Implications for Coping and Self-Improvement. Personality and Social Psychology Bulletin, 47(9), 1327–1342. DOI: 10.1177/0146167220965303.</li>
+    <li>Tweed, R. (2019). Cultivating Self-Compassion and Reducing Self-Criticism in a Brief Intervention for Adolescents. Doctoral thesis, University College London. Summary available via UCL Discovery.</li>
+    <li>Mantelou, A., &amp; Karakasidou, E. (2017). The Effectiveness of a Brief Self-Compassion Intervention Program in Healthy Adults. Psychology, 8, 74–91. DOI: 10.4236/psych.2017.81005.</li>
+    <li>Friedrich, T. S., Flunger, B., Nagengast, B., Jonkmann, K., &amp; Trautwein, U. (2023). Predicting School Grades: Can Conscientiousness Compensate for Intelligence? Learning and Individual Differences, 106, 102332.</li>
+    <li>Poropat, A. E. (2009). A Meta-Analysis of the Five-Factor Model of Personality and Academic Performance. Psychological Bulletin, 135(2), 322–338. DOI: 10.1037/a0014996.</li>
+    <li>Шила Раджа, Устойчивый подросток</li>
+  </ol>
+</section>
+</main>
+</div>
+</div>
+
+<div id="adult" class="content-section">
+<nav class="top-nav" id="nav-adult">
+  <div class="nav-logo">Руководство для взрослых</div>
+  <ul class="nav-links">
+    <li><a href="#a-why">Почему важно</a></li>
+    <li><a href="#a-reward">Поощрение</a></li>
+    <li><a href="#a-health">Здоровье</a></li>
+    <li><a href="#a-planning">Планирование</a></li>
+    <li><a href="#a-social">Социализация</a></li>
+    <li><a href="#a-crisis">Кризис</a></li>
+    <li><a href="#a-checklist">Чек-лист</a></li>
+    <li><a href="#a-conclusions">Выводы</a></li>
+  </ul>
+  <button class="nav-back" onclick="goHome()">← Главная</button>
+</nav>
+<div class="prog-bar" id="adult-prog" style="width:0"></div>
+<button class="back-top" id="adult-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div class="page-layout fade-in">
+<aside class="sidebar">
+  <p class="sidebar-label">Содержание</p>
+  <ul class="sidebar-nav">
+    <li><a href="#a-why">Почему участие взрослых важно?</a></li>
+    <li><a href="#a-reward">Поощрение</a></li>
+    <li><a href="#a-health">Забота о здоровье</a></li>
+    <li><a href="#a-planning">Помощь в планировании</a></li>
+    <li><a href="#a-social">Социализация</a></li>
+    <li><a href="#a-crisis">Критические ситуации</a></li>
+    <li><a href="#a-checklist">Пример чек-листа</a></li>
+    <li><a href="#a-conclusions">Выводы</a></li>
+  </ul>
+</aside>
+<main class="main-content">
+<div class="page-hero">
+  <div class="hero-badge" style="background:var(--sky-lt);color:#2a6a90">🧑‍🏫 Для родителей и учителей</div>
+  <h1 class="hero-title">Как помочь ребёнку не выгореть на олимпиадах:<br><em style="color:#3a80a8">руководство для учителей и родителей</em></h1>
+  <p class="hero-sub">Как поддержать ребёнка в олимпиадном стрессе и не навредить. Практическое руководство для учителей и родителей.</p>
+</div>
+<div style="display:flex;justify-content:center;margin:1.4rem 0 1.8rem">
+    <svg viewBox="0 0 680 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px" role="img">
+      <title>Пять направлений поддержки</title>
+
+      <rect x="20"  y="10" width="116" height="90" rx="14" fill="#ddf0fa" stroke="#89c9e8" stroke-width="1.5"/>
+      <text x="78"  y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22">🏆</text>
+      <text x="78"  y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2a6a90" font-weight="800">Вознаграж-</text>
+      <text x="78"  y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2a6a90" font-weight="800">дение</text>
+      <text x="78"  y="96" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#4a8ab0">прогресс важен</text>
+
+      <rect x="147" y="10" width="116" height="90" rx="14" fill="#d8f5ec" stroke="#8dd5c0" stroke-width="1.5"/>
+      <text x="205" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22">🍃</text>
+      <text x="205" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2a8060" font-weight="800">Здоровье</text>
+      <text x="205" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#3a9070">режим и отдых</text>
+
+      <rect x="274" y="10" width="132" height="90" rx="14" fill="#ece8f8" stroke="#b8a8e0" stroke-width="1.5"/>
+      <text x="340" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22">📅</text>
+      <text x="340" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#6040a8" font-weight="800">Планирование</text>
+      <text x="340" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#7050b8">шаг за шагом</text>
+
+      <rect x="417" y="10" width="116" height="90" rx="14" fill="#ddf0fa" stroke="#89c9e8" stroke-width="1.5"/>
+      <text x="475" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22">👫</text>
+      <text x="475" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2a6a90" font-weight="800">Социали-</text>
+      <text x="475" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2a6a90" font-weight="800">зация</text>
+      <text x="475" y="96" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#4a8ab0">общение важно</text>
+
+      <rect x="544" y="10" width="116" height="90" rx="14" fill="#fde8ee" stroke="#f0a0b0" stroke-width="1.5"/>
+      <text x="602" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-size="22">🫁</text>
+      <text x="602" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#c04060" font-weight="800">Кризис</text>
+      <text x="602" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#d05070">дыхание</text>
+      <text x="602" y="96" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.5" fill="#d05070">и поддержка</text>
+    </svg>
+  </div>
+
+<section class="section-block" id="a-why">
+  <div class="pill-header ph-sky"><span class="ph-icon">🌟</span>01 — Роль взрослых</div>
+  <h2 class="section-title">Почему участие взрослых важно?</h2>
+  <p>Олимпиады всегда вызывают стресс как и у детей, так и у взрослых. Ученикам нужна поддержка и понимание, что даже при поражении их ценность и репутация никак не меняются. Родителям нужно показывать свою гордость и переживание в отношении ребенка. А учителя не должны давить на ученика или принуждать к подготовке.</p>
+  <div class="callout co-sky">
+    <div class="callout-label">⭐ Ключевое</div>
+    <p>Поощрение успехов и моральная поддержка при неудаче — ключевые аспекты в воспитании здорового отношения ребенка к соревнованиям и соперничеству</p>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-reward">
+  <div class="pill-header ph-yel"><span class="ph-icon">🏆</span>02 — Поощрение</div>
+  <h2 class="section-title">Поощрение</h2>
+  <div class="slide-card">
+    <span class="sc-icon">🌱</span>
+    <p class="sc-title">Замечайте малейшие достижения</p>
+    <p>Замечайте малейшие достижения: учите детей хвалить себя, но не забывайте хвалить и сами. Если вы будете указывать на прогресс в обучении, самомотивации, ребенок научится замечать детали сам и ценить не только победы, но и поражения за полученный опыт</p>
+  </div>
+  <div class="slide-card">
+    <span class="sc-icon">⏱️</span>
+    <p class="sc-title">Смотрите не только на результаты</p>
+    <p>Смотрите не только на результаты, но и на старания и потраченное время. Главное — гордиться целеустремленностью и упорством, а не количеством баллов.</p>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-health">
+  <div class="pill-header ph-mint"><span class="ph-icon">🍃</span>03 — Здоровье</div>
+  <h2 class="section-title">Забота о здоровье</h2>
+  <div class="slide-card">
+    <span class="sc-icon">🌙</span>
+    <p class="sc-title">Учите расставлять приоритеты</p>
+    <p>Учите олимпиадников расставлять приоритеты: выбирать сон вместо учебы, еду вместо решения задач, отдых на природе вместо телефона или перегорания на фоне переутомления</p>
+  </div>
+  <div class="slide-card">
+    <span class="sc-icon">🪞</span>
+    <p class="sc-title">Подавайте пример</p>
+    <p>Подавайте пример: не работайте сверхурочно, проводите время с семьей, следуйте советам, которыми вы поделились с другими</p>
+  </div>
+  <div class="callout co-mint">
+    <div class="callout-label">💡 Подход</div>
+    <p>Не ставьте запреты, а учите ограничивать себя и балансировать разные виды деятельности</p>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-planning">
+  <div class="pill-header ph-lav"><span class="ph-icon">📅</span>04 — Планирование</div>
+  <h2 class="section-title">Помощь в планировании</h2>
+  <p>Подростки зачастую могут переоценивать или недооценивать свои возможности. Ставить достижимые цели и постоянно двигаться вперед — залог успеха без потери ресурсов</p>
+  <div class="callout co-lav">
+    <div class="callout-label">📌 Принцип</div>
+    <p>Заниматься немного, но каждый день &gt; пытаться успеть все в последний день</p>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-social">
+  <div class="pill-header ph-sky"><span class="ph-icon">👫</span>05 — Социализация</div>
+  <h2 class="section-title">Социализация</h2>
+  <p>Очень важно, чтобы ученик в порыве чувств не отдал бы все время учебе, а продолжал общаться со сверстниками. Периодические прогулки с единомышленниками помогают разгрузиться, узнать от своих друзей методы эффективного обучения, поделиться мыслями, чтобы вместе решить проблемы.</p>
+  <div class="friend-grid">
+    <div class="friend-col" style="background:var(--sky-lt);border:1px solid rgba(137,201,232,.3)">
+      <p class="fc-hdr" style="color:#2a6a90">Родителям</p>
+      <ul><li style="font-size:.86rem;line-height:1.6;padding:.35rem 0">стоит напоминать детям о важности общения</li></ul>
+    </div>
+    <div class="friend-col fc-act">
+      <p class="fc-hdr">Учителям</p>
+      <ul><li style="font-size:.86rem;line-height:1.6;padding:.35rem 0">стоит почаще устраивать перерывы на уроках для возможности подвигаться и отдохнуть</li></ul>
+    </div>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-crisis">
+  <div class="pill-header ph-rose"><span class="ph-icon">🫁</span>06 — Кризис</div>
+  <h2 class="section-title">Как помочь ребенку в критических ситуациях?</h2>
+  <div class="slide-card"><span class="sc-icon">🫁</span><p class="sc-title">Методы дыхательных упражнений</p><p>Методы дыхательных упражнений</p></div>
+  <div class="slide-card"><span class="sc-icon">🎁</span><p class="sc-title">Приятные сюрпризы как способ отвлечь от переживаний</p><p>Приятные сюрпризы как способ отвлечь от переживаний</p></div>
+  <div class="slide-card"><span class="sc-icon">📋</span><p class="sc-title">Чек-листы готовности к стрессу</p><p>Чек-листы готовности к стрессу во время написания олимпиады</p></div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-checklist">
+  <div class="pill-header ph-mint"><span class="ph-icon">✅</span>07 — Чек-лист</div>
+  <h2 class="section-title">Пример чек-листа</h2>
+  <p>Можно распечатать и заполнить вместе с ребёнком перед олимпиадой или экзаменом.</p>
+  <div class="card card-accent ca-sky">
+    <ul class="checklist">
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>Я сплю достаточно, не просыпаюсь от тревоги/неприятных мыслей</span></li>
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>Я знаю, что моя цель — показать свой максимум, а не решить все задачи</span></li>
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>Я стараюсь не сравнивать себя с другими, а только со вчерашним(ей) собой</span></li>
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>Я могу дать себе право отдохнуть</span></li>
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>Я знаю, что результаты олимпиады не сделают меня хуже или лучше в глазах моих близких</span></li>
+      <li><div class="chk" onclick="this.classList.toggle('checked')"></div><span>На олимпиаде нельзя проиграть, полученный опыт — уже победа</span></li>
+    </ul>
+  </div>
+</section>
+<hr class="sep">
+
+<section class="section-block" id="a-conclusions">
+  <div class="pill-header ph-yel"><span class="ph-icon">🌟</span>08 — Выводы</div>
+  <h2 class="section-title">Выводы</h2>
+  <div class="conc-grid">
+    <div class="conc-item">Ребенок должен получать удовольствие от олимпиад, а не лишние причины для переживаний</div>
+    <div class="conc-item">Не нужно давить на ребенка, он нуждается в поддержке, а не в токсичной мотивации</div>
+    <div class="conc-item">Ребенку стоит учиться справляться с неудачами, а не получать готовые решения от взрослых</div>
+    <div class="conc-item">Вы, как взрослый, понимаете, что вам рекомендуется помогать олимпиадникам вырасти, а не решать за них задачи</div>
+  </div>
+  <div class="closing-q" style="background:linear-gradient(135deg,var(--sky-lt),var(--mint-lt));margin-top:1.5rem">
+    <blockquote>Удачи вам и вашим ученикам/детям на этом пути!</blockquote>
+  </div>
+  <div class="callout co-sky" style="margin-top:1.5rem">
+    <div class="callout-label">📚 Также на этой странице</div>
+    <p>Есть раздел <strong>для подростков</strong> — с практиками самосострадания, объяснением стресса и ресурсами помощи. Вернитесь на главную и выберите «Я подросток».</p>
+  </div>
+</section>
+</main>
+</div>
+</div>
+
+<script>
+let cur=null,onScroll=null;
+function showSection(id){
+  document.getElementById("landing").style.display="none";
+  if(cur) document.getElementById(cur).classList.remove("active");
+  document.getElementById(id).classList.add("active");
+  cur=id;window.scrollTo(0,0);setupScroll(id);
+}
+function goHome(){
+  if(cur) document.getElementById(cur).classList.remove("active");
+  document.getElementById("landing").style.display="flex";
+  cur=null;window.scrollTo(0,0);
+  if(onScroll) window.removeEventListener("scroll",onScroll);
+}
+function setupScroll(id){
+  if(onScroll) window.removeEventListener("scroll",onScroll);
+  const prog=document.getElementById(id+"-prog");
+  const btn=document.getElementById(id+"-top");
+  const anchors=[...document.querySelectorAll("#"+id+" [id]")];
+  const navA=[...document.querySelectorAll("#"+id+" .sidebar-nav a, #"+id+" .nav-links a")];
+  onScroll=function(){
+    const st=window.scrollY;
+    const dh=document.documentElement.scrollHeight-window.innerHeight;
+    if(prog) prog.style.width=(dh>0?st/dh*100:0)+"%";
+    if(btn) btn.classList.toggle("vis",st>350);
+    let active=null;
+    anchors.forEach(el=>{if(el.getBoundingClientRect().top<=80)active=el.id;});
+    navA.forEach(a=>{a.classList.toggle("active",a.getAttribute("href")==="#"+active);});
+  };
+  window.addEventListener("scroll",onScroll,{passive:true});
+}
+</script>
+</body>
+</html>
